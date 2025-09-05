@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LEGEND AI — Powered by ChatGPT</title>
+  <meta name="description" content="LEGEND AI chatbot — Powered by ChatGPT" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind via CDN (for convenience). For production, compile locally. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      color-scheme: light dark;
+    }
+    body{ font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    /* Scrollbars */
+    .nice-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); border-radius: 999px; }
+    .nice-scroll{ scrollbar-width: thin; scrollbar-color: rgba(0,0,0,.2) transparent; }
+    /* Message bubbles */
+    .msg{ animation: fadeIn .15s ease-out both; }
+    @keyframes fadeIn{ from{opacity:.0; transform: translateY(4px)} to{opacity:1; transform:translateY(0)} }
+    /* Markdown basics */
+    .prose p{ margin: 0.25rem 0 0.75rem; }
+    .prose code{ background: rgba(0,0,0,.06); padding: .15rem .35rem; border-radius: .375rem; font-size: .9em; }
+    .prose pre{ background: rgba(0,0,0,.06); padding: .75rem; border-radius: .75rem; overflow: auto; }
+    .prose ul{ list-style: disc; margin-left: 1.25rem; }
+    .prose ol{ list-style: decimal; margin-left: 1.25rem; }
+    .prose h3{ font-weight: 700; margin-top: .5rem; }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-slate-50 to-white text-slate-900 dark:from-slate-900 dark:to-slate-950 dark:text-slate-100 min-h-screen">
+  <!-- App Shell -->
+  <div class="mx-auto max-w-4xl min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-10 backdrop-blur border-b border-slate-200/60 dark:border-slate-800/60 bg-white/60 dark:bg-slate-900/60">
+      <div class="px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white grid place-items-center shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.77 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-xl leading-tight">LEGEND AI</h1>
+            <p class="text-xs text-slate-500">Powered by ChatGPT</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear" class="px-3 py-1.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800">New chat</button>
+          <button id="btn-settings" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800" title="Settings">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M19.14,12.94a7.5,7.5,0,0,0,.05-.94,7.5,7.5,0,0,0-.05-.94l2.11-1.65a.5.5,0,0,0,.12-.64l-2-3.46a.5.5,0,0,0-.6-.22L16.9,5.27a7.34,7.34,0,0,0-1.63-.94L15,1.5a.5.5,0,0,0-.5-.5H9.5A.5.5,0,0,0,9,1.5l-.27,2.83a7.34,7.34,0,0,0-1.63.94L4.23,4.09a.5.5,0,0,0-.6.22l-2,3.46a.5.5,0,0,0,.12.64L3.86,10.06a7.5,7.5,0,0,0-.05.94,7.5,7.5,0,0,0,.05.94L1.75,13.59a.5.5,0,0,0-.12.64l2,3.46a.5.5,0,0,0,.6.22L6.1,18.73a7.34,7.34,0,0,0,1.63.94L9,22.5a.5.5,0,0,0,.5.5h5a.5.5,0,0,0,.5-.5l.27-2.83a7.34,7.34,0,0,0,1.63-.94l2.27.78a.5.5,0,0,0,.6-.22l2-3.46a.5.5,0,0,0-.12-.64ZM12,15.5A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header><!-- Messages -->
+<main id="chat" class="flex-1 overflow-y-auto nice-scroll px-4 py-4 space-y-4">
+  <!-- Welcome message -->
+  <div class="msg flex gap-3 items-start">
+    <div class="shrink-0 w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white grid place-items-center">
+      <span class="font-bold">L</span>
+    </div>
+    <div class="bg-white/70 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-3 max-w-[85%] shadow-sm">
+      <div class="text-sm text-slate-500">LEGEND AI</div>
+      <div class="prose text-sm leading-relaxed">
+        <p>Hi! I’m <strong>LEGEND AI</strong> — your smart assistant, <em>powered by ChatGPT</em>. Ask me anything and I’ll do my best to help. ✨</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Composer -->
+<footer class="sticky bottom-0 bg-gradient-to-t from-white via-white/80 to-white/50 dark:from-slate-950 dark:via-slate-950/80 dark:to-slate-950/50 border-t border-slate-200/60 dark:border-slate-800/60">
+  <form id="composer" class="px-4 py-3 flex gap-2 items-end" autocomplete="off">
+    <textarea id="input" rows="1" placeholder="Type your message…" class="flex-1 resize-none rounded-2xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40"></textarea>
+    <button id="send" type="submit" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium shadow hover:shadow-md active:opacity-90">Send</button>
+  </form>
+</footer>
+
+  </div>  <!-- Settings Modal -->  <dialog id="settings" class="rounded-2xl backdrop:bg-black/30 p-0 w-full max-w-lg">
+    <form method="dialog" class="p-5 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="text-lg font-bold">LEGEND AI Settings</h2>
+          <p class="text-sm text-slate-500">Connect your backend proxy to talk to OpenAI safely.</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" value="cancel" aria-label="Close">✕</button>
+      </div><div class="grid gap-3">
+    <label class="grid gap-1">
+      <span class="text-sm font-medium">Backend URL (serverless function / proxy)</span>
+      <input id="backendUrl" type="url" placeholder="https://your-domain.com/api/chat" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 px-3 py-2" />
+      <span class="text-xs text-slate-500">We recommend a simple proxy that adds your OpenAI API key server-side. Never expose keys in the browser.</span>
+    </label>
+    <label class="grid gap-1">
+      <span class="text-sm font-medium">Model</span>
+      <select id="model" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 px-3 py-2">
+        <option value="gpt-4.1-mini">gpt-4.1-mini (fast, smart)</option>
+        <option value="gpt-4.1">gpt-4.1</option>
+        <option value="o4-mini">o4-mini (reasoning)</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="flex items-center justify-between pt-2">
+    <div class="text-xs text-slate-500">Your settings and chat history are saved locally in your browser.</div>
+    <div class="flex gap-2">
+      <button id="btn-save-settings" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white">Save</button>
+    </div>
+  </div>
+
+  <hr class="my-2 border-slate-200 dark:border-slate-800" />
+  <details class="text-sm">
+    <summary class="cursor-pointer font-medium">Need a backend? Click for a copy‑paste Cloudflare Worker</summary>
+    <pre class="mt-2 text-xs whitespace-pre-wrap">// Save as worker.js and deploy (no logs/validation for brevity)
+
+export default { async fetch(req, env) { if (req.method !== 'POST') return new Response('POST only', { status: 405 }); const body = await req.json(); const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Authorization': Bearer ${env.OPENAI_API_KEY}, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: body.model || 'gpt-4.1-mini', messages: [{ role: 'system', content: 'You are LEGEND AI, a helpful assistant for Legend Corporation.' }, ...body.messages], temperature: 0.7 }) }); return new Response(r.body, { headers: { 'Content-Type': 'application/json' } }); } } // In Cloudflare dashboard → add a secret named OPENAI_API_KEY with your key. </pre> </details> </form>
+
+  </dialog>  <script>
+    // === Simple state ===
+    const els = {
+      chat: document.getElementById('chat'),
+      input: document.getElementById('input'),
+      form: document.getElementById('composer'),
+      send: document.getElementById('send'),
+      settings: document.getElementById('settings'),
+      backendUrl: document.getElementById('backendUrl'),
+      model: document.getElementById('model'),
+      btnSettings: document.getElementById('btn-settings'),
+      btnSaveSettings: document.getElementById('btn-save-settings'),
+      btnClear: document.getElementById('btn-clear'),
+    };
+
+    const store = {
+      get k(){ return JSON.parse(localStorage.getItem('legendai-settings')||'{}') },
+      set k(v){ localStorage.setItem('legendai-settings', JSON.stringify(v)) },
+      get h(){ return JSON.parse(localStorage.getItem('legendai-history')||'[]') },
+      set h(v){ localStorage.setItem('legendai-history', JSON.stringify(v)) },
+    };
+
+    // Restore settings
+    const settings = Object.assign({ model: 'gpt-4.1-mini', backendUrl: '' }, store.k);
+    els.model.value = settings.model;
+    els.backendUrl.value = settings.backendUrl;
+
+    // Restore history
+    const history = store.h;
+    for (const m of history) addMessage(m.role, m.html, false);
+
+    // Auto-grow textarea
+    const autogrow = () => {
+      els.input.style.height = 'auto';
+      els.input.style.height = Math.min(160, els.input.scrollHeight) + 'px';
+    };
+    els.input.addEventListener('input', autogrow);
+
+    // Open/close settings
+    els.btnSettings.addEventListener('click', () => els.settings.showModal());
+    els.btnSaveSettings.addEventListener('click', (e) => {
+      e.preventDefault();
+      const next = { model: els.model.value, backendUrl: els.backendUrl.value.trim() };
+      store.k = next;
+      els.settings.close();
+    });
+
+    // New chat
+    els.btnClear.addEventListener('click', () => {
+      const confirmClear = confirm('Start a new chat? This clears history on this device.');
+      if (!confirmClear) return;
+      // Clear UI (keep welcome bubble)
+      document.querySelectorAll('.msg.user, .msg.assistant').forEach(n => n.remove());
+      store.h = [];
+    });
+
+    // Submit handler
+    els.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = els.input.value.trim();
+      if (!text) return;
+      els.input.value = '';
+      autogrow();
+      const userHtml = escapeHtml(text).replace(/\n/g, '<br/>');
+      addMessage('user', userHtml);
+      const thinking = addMessage('assistant', '<em>Thinking…</em>');
+
+      try {
+        const reply = await askLegendAI(text);
+        thinking.innerHTML = md(reply);
+        persist();
+        scrollToEnd();
+      } catch (err) {
+        thinking.innerHTML = `<span class="text-red-600">${escapeHtml(err.message || 'Something went wrong.')}</span>`;
+        console.error(err);
+      }
+    });
+
+    // Backend call (with graceful demo mode)
+    async function askLegendAI(prompt){
+      const cfg = Object.assign({ model: 'gpt-4.1-mini', backendUrl: '' }, store.k);
+      // DEMO MODE: no backend configured → return a helpful canned reply
+      if (!cfg.backendUrl) {
+        return `Demo mode: Connect a backend to get real ChatGPT answers.\n\nYou asked: "${prompt}"\n\nHere\'s how to connect: Open ⚙️ Settings → set your Backend URL to a serverless proxy that calls OpenAI with your key (see example in Settings).`;
+      }
+
+      const body = { model: cfg.model, messages: buildMessages(prompt) };
+      const res = await fetch(cfg.backendUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`Backend error ${res.status}`);
+      const data = await res.json();
+
+      // Support both OpenAI-shaped and passthrough shapes
+      if (data?.choices?.[0]?.message?.content) return data.choices[0].message.content;
+      if (data?.message?.content) return data.message.content;
+      if (typeof data === 'string') return data;
+      return JSON.stringify(data);
+    }
+
+    function buildMessages(userText){
+      const messages = [
+        { role: 'system', content: 'You are LEGEND AI — a helpful, concise assistant for Legend Corporation. Be clear, friendly, and accurate.' }
+      ];
+      // include last 8 turns for context
+      const last = store.h.slice(-16).map(m => ({ role: m.role, content: stripHtml(m.html) }));
+      for (const m of last) messages.push(m);
+      messages.push({ role: 'user', content: userText });
+      return messages;
+    }
+
+    // Rendering helpers
+    function addMessage(role, html, persistNow = true){
+      const wrap = document.createElement('div');
+      wrap.className = `msg flex gap-3 items-start ${role}`;
+
+      const avatar = document.createElement('div');
+      avatar.className = 'shrink-0 w-8 h-8 rounded-xl grid place-items-center text-white';
+      if (role === 'user') {
+        avatar.classList.add('bg-slate-800','dark:bg-slate-200','dark:text-slate-900');
+        avatar.textContent = 'U';
+      } else {
+        avatar.classList.add('bg-gradient-to-br','from-blue-600','to-indigo-600');
+        avatar.textContent = 'L';
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bg-white/80 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-3 max-w-[85%] shadow-sm';
+      bubble.innerHTML = `<div class="text-xs text-slate-500 mb-1">${role === 'user' ? 'You' : 'LEGEND AI'}</div><div class="prose text-sm leading-relaxed">${html}</div>`;
+
+      wrap.appendChild(avatar);
+      wrap.appendChild(bubble);
+      els.chat.appendChild(wrap);
+
+      if (persistNow) persist();
+      scrollToEnd();
+      return bubble.querySelector('.prose');
+    }
+
+    function persist(){
+      const msgs = Array.from(els.chat.querySelectorAll('.msg'))
+        .filter(el => !el.textContent.includes('Hi! I’m LEGEND AI')) // skip welcome
+        .map(el => {
+          const role = el.classList.contains('user') ? 'user' : 'assistant';
+          const html = el.querySelector('.prose')?.innerHTML || '';
+          return { role, html };
+        });
+      store.h = msgs;
+    }
+
+    function scrollToEnd(){ els.chat.scrollTop = els.chat.scrollHeight; }
+
+    // Tiny Markdown (very small, safe-ish)
+    function md(text){
+      let s = escapeHtml(text);
+      s = s.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+      s = s.replace(/^\* (.*)$/gm, '<ul><li>$1</li></ul>');
+      s = s.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*(.*?)\*/g, '<em>$1</em>');
+      s = s.replace(/`([^`]+)`/g, '<code>$1<\/code>');
+      s = s.replace(/```([\s\S]*?)```/g, '<pre><code>$1<\/code><\/pre>');
+      s = s.replace(/\n/g, '<br/>');
+      // Merge adjacent <ul>
+      s = s.replace(/<\/ul><br\/>\s*<ul>/g, '');
+      return s;
+    }
+
+    function escapeHtml(s){
+      return s.replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
+    }
+    function stripHtml(html){
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return tmp.textContent || tmp.innerText || '';
+    }
+
+    // Keyboard UX
+    els.input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        els.form.requestSubmit();
+      }
+    });
+  </script></body>
+</html>
